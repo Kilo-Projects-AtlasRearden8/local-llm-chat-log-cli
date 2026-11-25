@@ -1,92 +1,136 @@
 # llm-chat-log
 
-Local-first CLI to archive, search, and export your LLM chats from any
-OpenAI-compatible endpoint (default: Ollama) into local JSON or Markdown.
-No API keys, no accounts, nothing leaves your machine.
+A friendly, local-first command-line tool to save, search, and export your
+conversations with local LLMs — from Ollama or any OpenAI-compatible endpoint —
+into plain JSON or Markdown files on your own computer.
+
+No API keys. No accounts. Nothing leaves your machine.
 
 Built by [Asdale Dynamics, LLC](https://dylanasdale.github.io) — beginner-friendly
-AI education, books, and practical local-first tools. Part of Dylan Asdale's
-work making AI approachable "like a friend would": plain English, step by step,
-never condescending.
+AI education, books, and practical tools you can actually use. Part of Dylan
+Asdale's work making AI approachable "like a friend would": plain English, step
+by step, never condescending.
 
 ## What it does
 
-- **send** a message to your LLM endpoint and archive the reply locally
-- **list** archived chats, newest first
-- **show** a saved conversation in full
-- **search** your archived chats by keyword
-- **export** any chat to JSON or Markdown for backup, publishing, or quoting
-- **config**ure your default endpoint and model
+`llm-chat-log` helps you keep a personal archive of your LLM conversations:
 
-The default endpoint is Ollama (`http://localhost:11434/v1`). Point it at any
-OpenAI-compatible API instead with `--endpoint` or the `LLM_CHAT_LOG_ENDPOINT`
-environment variable. Everything is stored as plain JSON files under
-`~/.local/share/llm-chat-log` (or `--data-dir`).
+- **send** — type a message, send it to your LLM, and save both your message and the reply
+- **list** — see all your saved chats, newest first
+- **show** — read back any saved conversation in full
+- **search** — find past chats by keyword
+- **export** — save a chat as Markdown (great for quoting or publishing) or JSON (great for backups)
+- **config** — remember your preferred endpoint and model so you don't have to type them every time
+- **models** — see which models are available on your endpoint
+
+## Who this is for
+
+If you run Ollama (or another local LLM) and want to keep a searchable,
+exportable record of your chats without sending your data anywhere, this tool
+is for you. It's written for beginners: no programming needed, plain commands,
+and everything stays on your computer.
 
 ## Install
+
+You need Python 3.9 or newer. No extra packages to install — just the standard
+library.
 
 ```bash
 pip install .
 ```
 
-This creates the `llm-chat-log` command. Or run straight from source:
+This creates the `llm-chat-log` command. Or run it straight from this folder:
 
 ```bash
-PYTHONPATH=src python3 -m llm_chat_log.cli --help
+PYTHONPATH=src python3 -m llm_chat_log --help
 ```
 
-Python 3.9+ required. No third-party dependencies — standard library only.
+## Step-by-step quick start
 
-## Quick start
+### 1. Make sure your LLM endpoint is running
+
+The default endpoint is Ollama at `http://localhost:11434/v1`. If you have
+Ollama installed and running, you're ready to go. Not sure? Try:
 
 ```bash
-# Configure your endpoint and model once (optional)
+ollama serve
+```
+
+in another terminal, then pull a model:
+
+```bash
+ollama pull llama3.2
+```
+
+### 2. Tell `llm-chat-log` your endpoint and model (optional but handy)
+
+```bash
 llm-chat-log config --set-endpoint http://localhost:11434/v1
 llm-chat-log config --set-model llama3.2
+```
 
-# Send a message and archive the reply
-llm-chat-log send --model llama3.2 --message "Explain MCP like I'm a beginner"
+You can skip this and pass `--endpoint` and `--model` on each command instead.
 
-# List your archived chats
+### 3. Send your first message and save the reply
+
+```bash
+llm-chat-log send --message "Explain MCP like I'm a beginner"
+```
+
+You'll see the model's reply printed on screen, and the whole conversation is
+saved to a JSON file on your computer.
+
+### 4. Look back at your chats
+
+```bash
+# See all saved chats
 llm-chat-log list
 
-# Show one chat
+# Read one chat back (replace <chat-id> with an ID from the list)
 llm-chat-log show <chat-id>
 
-# Search your chats
+# Search for a chat about a topic
 llm-chat-log search "MCP"
 
-# Export to Markdown or JSON
+# Save a chat as Markdown to share or quote
 llm-chat-log export <chat-id> --format md --output my-chat.md
+
+# Save a chat as JSON for safekeeping
 llm-chat-log export <chat-id> --format json --output my-chat.json
 ```
 
-`llm-chat-log send` without `--model` uses your configured default model, the
-`LLM_CHAT_LOG_MODEL` environment variable, or errors with a helpful hint.
+### 5. See what models are available
 
-## Tests
+```bash
+llm-chat-log models
+```
+
+## Where your chats live
+
+Everything is stored as plain JSON files on your machine. By default they go
+into `~/.local/share/llm-chat-log` (or `~/Library/Application Support/llm-chat-log`
+on macOS). You can use `--data-dir` to put them somewhere else, like a USB
+drive or a synced folder.
+
+Your chats are yours. They never leave your computer, and this tool never
+phones home or asks for an API key.
+
+## Running the tests
 
 ```bash
 python3 -m pytest
 ```
 
-Tests run against a mock endpoint (stdlib HTTP server) — no keys, no network,
-no real LLM required.
-
-## Local-first & privacy
-
-Chats live only on your machine as JSON files. This tool never phones home,
-never requires an API key, and never shares your conversations. If you're using
-Ollama, both the model and your data stay local.
+Tests use a mock endpoint — no API keys, no network, no real LLM needed.
 
 ## License
 
 MIT. Copyright (c) 2026 Asdale Dynamics, LLC. See LICENSE.
 
-## About
+## About Asdale Dynamics, LLC
 
-Asdale Dynamics, LLC (Indiana, formed Oct 2026) is Dylan Asdale's LLC for
-beginner-friendly AI education: books, guides, and open-source tools you can
-actually use. Dylan is a registered nurse turned AI author; his book *The
-Massive AI Manual* and hub site dylanasdale.github.io explain AI plainly,
-step by step. Healthcare content is education only, never medical advice.
+Asdale Dynamics, LLC (Indiana, formed October 2026) is Dylan Asdale's company
+for beginner-friendly AI education: books, guides, and open-source tools. Dylan
+is a registered nurse turned AI author. His book *The Massive AI Manual* and his
+hub site dylanasdale.github.io explain AI plainly, step by step — like a friend
+would. Healthcare content is education only, never medical advice.

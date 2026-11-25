@@ -160,6 +160,26 @@ def cmd_delete(args: argparse.Namespace) -> int:
     return 1
 
 
+def cmd_models(args: argparse.Namespace) -> int:
+    endpoint = resolve_endpoint(args.endpoint)
+    client = ChatClient(base_url=endpoint, timeout=args.timeout)
+    try:
+        models = client.list_models()
+    except ChatClientError as exc:
+        _print(f"Error: could not reach {endpoint} ({exc})")
+        _print("Hint: Is Ollama running? Try 'ollama serve' or check your --endpoint.")
+        return 1
+    if not models:
+        _print("No models found on this endpoint.")
+        return 0
+    _print(f"Models available on {endpoint}:")
+    _print("")
+    for model in models:
+        name = model.get("id") or model.get("name") or model.get("model") or str(model)
+        _print(f"  {name}")
+    return 0
+
+
 def cmd_config(args: argparse.Namespace) -> int:
     config = load_config()
     if args.set_endpoint:
@@ -234,6 +254,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_config.add_argument("--set-endpoint", metavar="URL")
     p_config.add_argument("--set-model", metavar="MODEL")
     p_config.set_defaults(func=cmd_config)
+
+    p_models = sub.add_parser("models", help="List models available on the endpoint")
+    p_models.add_argument("--endpoint", help="Endpoint URL (default from config/env)")
+    p_models.set_defaults(func=cmd_models)
 
     return parser
 

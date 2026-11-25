@@ -14,24 +14,36 @@ Project layout:
 pyproject.toml          # packaging, console script `llm-chat-log`, requires Python >=3.9
 src/llm_chat_log/
   __init__.py           # version
+  __main__.py           # python -m llm_chat_log entry point
   client.py             # stdlib urllib client for /models and /chat/completions
   config.py             # endpoint/model resolution: CLI flag > env > config file > default
   models.py             # Chat and Message dataclasses with to_dict/from_dict
   search.py             # case-insensitive search over titles and message content
   storage.py            # atomic JSON file store, one file per chat
   export.py             # JSON and Markdown export
-  cli.py                # send, list, show, search, export, delete, config
+  cli.py                # send, list, show, search, export, delete, config, models
 tests/                  # 22 tests, mock stdlib HTTP endpoint, no keys
 LICENSE                 # MIT, Copyright (c) 2026 Asdale Dynamics, LLC
 README.md               # usage guide, credits Asdale Dynamics, LLC
 STATUS.md               # this file
 ```
 
+Commands:
+
+- `send` — send a message to the endpoint and archive the reply
+- `list` — list archived chats, newest first
+- `show` — show an archived chat in full
+- `search` — search archived chats by keyword
+- `export` — export a chat to JSON or Markdown
+- `delete` — delete an archived chat
+- `config` — show or set default endpoint and model
+- `models` — list models available on the endpoint
+
 ## How to run it
 
 ```bash
 # From source (no install needed)
-PYTHONPATH=src python3 -m llm_chat_log.cli --help
+PYTHONPATH=src python3 -m llm_chat_log --help
 
 # Or install
 pip install .
@@ -42,7 +54,10 @@ llm-chat-log config --set-endpoint http://localhost:11434/v1
 llm-chat-log config --set-model llama3.2
 
 # Send a message and archive the reply
-llm-chat-log send --model llama3.2 --message "Explain MCP like I'm a beginner"
+llm-chat-log send --message "Explain MCP like I'm a beginner"
+
+# See what models are available
+llm-chat-log models
 
 # List / show / search / export
 llm-chat-log list
@@ -67,10 +82,12 @@ Configuration precedence: `--endpoint`/`--model` flags >
   search, export, and full CLI flows (send/list/show/search/export/config)
   against a mock stdlib HTTP server; no keys, no network.
 - `ruff check src tests`: **All checks passed** (0 errors).
-- `mypy src`: **Success: no issues found** (8 source files).
+- `mypy src`: **Success: no issues found** (9 source files).
 - `python3 -m py_compile` on all modules: OK.
 - Installed via `pip install -e .` into a venv; `llm-chat-log --version`,
-  `llm-chat-log config`, and the unreachable-endpoint error path all work.
+  `llm-chat-log config`, `llm-chat-log models`, and the unreachable-endpoint
+  error path all work.
+- `python3 -m llm_chat_log --help` works (module entry point).
 
 ## Known gaps
 
